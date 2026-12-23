@@ -1,5 +1,6 @@
 import type { MenuResponse } from "@/types/menu";
 import type { CreateOrderRequest, Order } from "@/types/order";
+import type { StaffOrder, StaffStatusChange } from "@/types/staff";
 
 // Every network call in the app goes through this file. Components never call
 // fetch directly, so base URL, auth header, error shape, and 401 handling live
@@ -8,6 +9,7 @@ import type { CreateOrderRequest, Order } from "@/types/order";
 const API_VERSION_PATH = "/api/v1";
 const NETWORK_ERROR_CODE = "network_error";
 const UNKNOWN_ERROR_CODE = "unknown_error";
+const HTTP_NO_CONTENT = 204;
 
 export class ApiError extends Error {
   readonly status: number;
@@ -21,16 +23,17 @@ export class ApiError extends Error {
   }
 }
 
-type HttpMethod = "GET" | "POST";
+type HttpMethod = "GET" | "POST" | "PATCH";
 
 interface ApiRequestOptions {
   method?: HttpMethod;
   body?: unknown;
-  // JWT from the OTP flow; sent as a Bearer token when present.
+  // JWT from the OTP flow, or the staff device key; sent as a Bearer token when present.
   token?: string | null;
   headers?: Record<string, string>;
   // Whether a 401 runs the app-wide handler (clear login, go to /checkout).
-  // The order status page handles 401 itself, since checkout would be a dead end there.
+  // The order status page and the staff screen handle 401 themselves, since
+  // checkout would be a dead end there.
   redirectOnUnauthorized?: boolean;
 }
 
@@ -103,6 +106,9 @@ export async function apiFetch<T>(path: string, options: ApiRequestOptions = {})
     throw await toApiError(response);
   }
 
+  if (response.status === HTTP_NO_CONTENT) {
+    return undefined as T;
+  }
   return (await response.json()) as T;
 }
 
@@ -142,4 +148,28 @@ export function getOrder(orderId: string, token: string): Promise<Order> {
 // here with the token and use it from components/account/OrdersTabView.tsx.
 export function listMyOrders(): Promise<Order[]> {
   return Promise.reject(new Error("listMyOrders: GET /orders for the current customer is not implemented yet"));
+}
+
+// Store screen (ADR-008). These take the device key instead of a customer JWT.
+
+// Resolves if the key is valid; rejects with a 401 ApiError if not.
+export function pingStaff(staffKey: string): Promise<void> {
+  return apiFetch<void>("/staff/ping", { token: staffKey, redirectOnUnauthorized: false });
+}
+
+export async function getStaffOrders(staffKey: string): Promise<StaffOrder[]> {
+  const { orders } = await apiFetch<{ orders: StaffOrder[] }>("/staff/orders", {
+    token: staffKey,
+    redirectOnUnauthorized: false,
+  });
+  return orders;
+}
+
+export function updateOrderStatus(staffKey: string, orderId: number, change: StaffStatusChange): Promise<void> {
+  return apiFetch<void>(`/staff/orders/${orderId}/status`, {
+    method: "PATCH",
+    body: change,
+    token: staffKey,
+    redirectOnUnauthorized: false,
+  });
 }
