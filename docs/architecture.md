@@ -29,10 +29,10 @@ Store screen (staff)   ──┘        │        │
 ```
 
 - **Customer app** — Next.js (React), deployed as a PWA. No native app.
-- **Store screen** — same backend, a staff-only view. Real-time updates via
-  WebSocket, with polling as a fallback if the socket connection drops.
-  The database is always the source of truth; WebSocket is a notification
-  layer on top, never the only path an order can arrive by.
+- **Store screen** — same backend, a staff-only view at `/staff`, on devices
+  paired with a shared key (ADR-008). It polls every 7 seconds. A WebSocket
+  can be added later as a notification layer on top, never the only path
+  an order can arrive by: the database is always the source of truth.
 - **Backend** — single Node.js/Express service (or Next.js API routes).
   Owns order creation, capacity checks, payment orchestration, and
   notification triggers.
@@ -126,8 +126,8 @@ Key decisions embedded in this schema:
    - **Card** — charged immediately via Stripe.
    - **Cash on pickup** — no charge now; `payment_status = unpaid` until
      staff mark it paid at handoff.
-5. Confirmed order is pushed to the store screen (WebSocket) and saved to
-   Postgres regardless of socket delivery.
+5. The order is saved to Postgres and appears on the store screen at its
+   next poll (ADR-008).
 6. Kitchen prepares; the customer's status page (polling every 15 s)
    shows when the order is ready.
 7. At pickup, staff match the order by name + last 4 digits of phone

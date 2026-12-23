@@ -12,6 +12,8 @@ const envSchema = z.object({
   // Verify service with the shop's WhatsApp sender attached (ADR-003).
   TWILIO_VERIFY_SERVICE_SID: z.string().regex(/^VA[0-9a-f]{32}$/, "TWILIO_VERIFY_SERVICE_SID must be a Verify service SID (VA...)"),
   JWT_SECRET: z.string().min(1, "JWT_SECRET is required"),
+  // Shared secret that pairs the shop's devices with the staff routes (ADR-008).
+  STAFF_API_KEY: z.string().min(32, "STAFF_API_KEY must be at least 32 characters"),
   // Comma-separated list of frontend origins allowed to call the API from a
   // browser, e.g. "http://localhost:3000,https://elpesado.vercel.app".
   CORS_ORIGINS: z

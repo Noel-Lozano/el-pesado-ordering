@@ -34,6 +34,7 @@ PLACEHOLDERS: Final[dict[str, str]] = {
     "NODE_ENV": "test",
     "PORT": "4000",
     "JWT_SECRET": "ci-only-jwt-secret",
+    "STAFF_API_KEY": "ci-only-staff-key-0123456789abcdef",
     "TWILIO_ACCOUNT_SID": "ACci_placeholder",
     "TWILIO_AUTH_TOKEN": "ci_placeholder",
     "TWILIO_VERIFY_SERVICE_SID": "VA" + "0" * 32,
