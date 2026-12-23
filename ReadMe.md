@@ -13,7 +13,7 @@ capacity management during lunch-rush traffic from a nearby university.
 - 🌯 Online menu with photos, categories, and availability toggling
 - 🕒 ASAP or scheduled pickup, gated by real-time kitchen capacity
 - 📱 Phone-number identity with SMS OTP verification — no passwords
-- 🖥️ Live staff order screen (WebSocket, with polling fallback)
+- 🖥️ Live staff order screen (polling every 7 seconds)
 - 💳 Card, and bank transfer via Stripe — plus
   in-person cash accepted in MXN or USD
 - 🔁 Multi-channel order tracking (online / phone / in-store) sharing one
